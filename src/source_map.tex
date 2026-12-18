@@ -155,17 +155,18 @@ We explored some of these in the
 \hyperref[sec:ships]{\euro{MANTA/SPIN}}
 and
 \hyperref[sec:flip]{\euro{MANTA/FLIP}}
-chapters. It really brings home the amount of effort and detail the game devotes to rendering the manta as realistically and compellingly 
+chapters. It reinforces the amount of effort and detail the game devotes to rendering the manta as realistically and compellingly 
 as possible.
 
 Now that we appreciate how much of the game is given over to the data that supports the graphics and how little, at least relatively speaking,
 is dedicated the assembly code that runs the game itself it is worth digging further into the \euro{GAME/LOGIC} segment opposite to see
-what is is made up of. We want to answer the question: how much code does each element of the game take up? In the diagrams below we break
+what is is made up of. We want to answer the question: how much code does each element of the game take up? In the diagrams below and on
+the following page we break
 out the sections of the \euro{GAME/LOGIC} in the order in which they appear in the disassembled source code. 
 
-The first section of the code is occupied, perhaps naturally enough, with displaying the games title sequence. This includes the title screen
-and the scrolling banner. This sequence runs in a loop until the player presses fire to commence a game. It makes use of the 
-\euro{DEMO/MODE} section which we find further down.
+The first section of the code is occupied, perhaps naturally enough, with displaying the game's title sequence. This includes the title screen
+and the scrolling banner. This sequence runs in a loop until the player presses fire to commence a game. It also makes use of the 
+\euro{DEMO/MODE} section which we find further down and portions of the \euro{PLAY/SOUNDS} section for playing the game's title music.
 
 \begin{figure}[H]
    \begin{adjustbox}{width=16cm,left}
@@ -174,7 +175,7 @@ and the scrolling banner. This sequence runs in a loop until the player presses 
 \end{figure}
 \vspace{-0.6cm}
 
-Immediately after this section we find the code that manages the spinning manta seen in the leve-entry sequence, which we covered in 
+Immediately after this section we find the code that manages the spinning manta seen in the level-entry sequence, which we covered in 
 \hyperref[sec:ships]{\euro{MANTA/SPIN}}.
 
 \begin{figure}[H]
