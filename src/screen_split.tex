@@ -1,0 +1,378 @@
+\chapter{DIAGONAL/SLASH} 
+\label{sec:screensplit}
+\lstset{style=6502Style}
+
+\vspace{-1.0cm}
+\begin{figure}[H]
+    \begin{adjustbox}{width=13.6cm,center}
+      \includegraphics{src/screen_split/screen_split_4_1_diagram.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+
+When the player lands, we are treated to a cinematic dissolve. The screen splits along a diagonal
+slash revealing the inky blackness of space underneath. This nice little\linebreak
+
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_0_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+transition effect works by mutating the screen RAM in place, shifting each segment left\linebreak
+
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_0_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+and then right, one step at a time, along a diagonal slash running from the bottom left to \linebreak
+
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_1_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+the top right. We can see it happening in practice in the interstitial diagrams I'm \linebreak
+
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_1_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ including here. They show the area of screen RAM between \fcode{\$4990} and \fcode{\$49Df}. At each\linebreak
+
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_2_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ step there is a shift left followed in the next step by a shift right. This lockstep \linebreak 
+
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_2_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ pattern can be observed in the tight little loop responsible for executing the effect. \linebreak
+
+\vspace{-0.5cm}
+\begin{lstlisting}
+  LDA #31                ; Load 31 to Accumulator.
+  STA stepCounter        ; Set number of steps to 31.
+SplitTheScreen   
+  JSR PartScreenToLeft   ; Shift the left half one step.
+  JSR PartScreenToRight  ; Shift the right half one step.
+  DEC stepCounter        ; Decrement our counter.
+  BNE SplitTheScreen     ; Keep looping until it reaches zero.
+\end{lstlisting}
+This loop draws on two helper routines, \fcode{PartScreenToLeft} and \fcode{PartScreenToRight},\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_3_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+which perform all the hard labour of spliting the screen in two, one character tile at a\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_3_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ time. The first of these is given in full on the opposite page, and it's counterpart on the page\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_4_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ after. Notice that it is only in \fcode{PartScreenToLeft} that we need to draw a space on the\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_4_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ screen. This is because \fcode{PartScreenToRight} shifts its half of the screen starting at the \linebreak
+
+
+\clearpage
+\begin{lstlisting}
+PartScreenToLeft
+  ; The boundary position for the dissolve starts at 30, and is 
+  ; decremented for each row until it reaches 9.
+  LDA #30                  ; Load 30 to the accumulator.
+  STA boundaryPosition     ; And set it as the initial boundary position.
+
+ShiftSectionLeft   
+  LDY #$01                 ; Start at the first character in the row.
+ShiftRowLeft   
+  LDA (screenRamLoPtr),Y   ; Get character at current position.
+  DEY                      ; Decrement the index. 
+  STA (screenRamLoPtr),Y   ; Store the character at position to left.
+  INY                      ; Increment the index again.
+  LDA (colorRamLoPtr),Y    ; Get the color value at the current position.
+  DEY                      ; Decrement the index.
+  STA (colorRamLoPtr),Y    ; Store the color at next position to the left.
+  INY                      ; Increment the index to the next position in..
+  INY                      ; ..the row by incrementing it twice.
+  CPY boundaryPosition     ; Have we reached the boundary position yet?
+  BCC ShiftRowLeft         ; If not, keep looping.
+
+  ; Now we write a tile of black space to terminate the line.
+  DEY                      ; Point the index at the boundary position.
+  LDA #$20                 ; Load a 'space' character to the accumulator.
+  STA (screenRamLoPtr),Y   ; Write it to the boundary position.
+  LDA #BLACK               ; Load the black color ($F8) to accumulator.
+  STA (colorRamLoPtr),Y    ; Write it to the color RAM.
+
+  ; The rest of this section deals with the internal bookkeeping required
+  ; to move our pointers for the screen RAM and the color RAM to the 
+  ; next line on the screen.
+  ; First, let's move to the next line in screen RAM.
+  CLC                      ; Clear carry before moving to next line.
+  LDA screenRamLoPtr       ; Store our pointer to current position in A.
+  ADC #40                  ; Add 40 to it.
+  STA screenRamLoPtr       ; Store our updated position.
+  BCC SkipUpdatingHiPtr    ; If adding doesn't set the carry, skip..
+  INC screenRamHiPtr       ; .. otherwise, increment the Hi Ptr.
+SkipUpdatingHiPtr
+  ; Now let's move to the next line in color RAM.
+  CLC                      ; Clear carry before moving to next line.
+  LDA colorRamLoPtr        ; Store our pointer to color RAM in A. 
+  ADC #40                  ; Add 40 to it.
+  STA colorRamLoPtr        ; Store our updated color RAM position.
+  BCC SkipUpdatingColorHiPtr ; If adding doesnt'set the carry, skip..
+  INC colorRamHiPtr        ;..otherwise, increment the Hi Ptr.
+
+SkipUpdatingColorHiPtr
+  DEC boundaryPosition     ; For diagonal effect, decrement the boundary.
+  LDA boundaryPosition     ; Load it to the accumulator.
+  CMP #$09                 ; Have we reached 9 yet, i.e. end of diagonal?
+  BCS ShiftSectionLeft     ; If not, do the next row.
+  RTS
+\end{lstlisting}
+\clearpage
+
+ space drawn by its counterpart in the first round. As the loop progresses it consumes\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_5_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+ these trailing spaces drawn by \fcode{PartScreenToLeft}, removing the need to draw any \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_5_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+for itself. If you look at the top of \fcode{PartScreenToRight} you'll notice it does this\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_6_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+by selecting \fcode{29} as it starting point in the row, which is one less than the \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_6_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+boundary position of \fcode{30} selected at the top of  \fcode{PartScreenToLeft}. \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_7_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+It is also worth noting, as we have elsewhere, how much of each of these routines \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_7_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+is consumed with the finicky bookkeeping necessary to manage the simple task of \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_8_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+incrementing its pointers. A full half of each of the routines is devoted to figuring out \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_8_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+whether moving to the next position in RAM necessitates incrementing the \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_9_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+'High Pointer' as well as the 'Low Pointer' element of the 2-byte RAM address. Add to \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_9_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+this fact that it has to do the same for both the screen RAM and the color RAM and it \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_10_0.png}%
+    \end{adjustbox}
+\end{figure}
+
+
+\clearpage
+\begin{lstlisting}
+PartScreenToRight
+  ; The boundary position for the dissolve starts at 30, and is 
+  ; decremented for each row until it reaches 9.
+  LDA #29                  ; Load 29 to the accumulator.
+  STA boundaryPosition     ; And set it as the initial boundary position.
+
+ShiftSectionRight
+  LDY #38                  ; Start at the last character in the row.
+ShiftRowRight                                                              
+  LDA (screenRamLoPtr),Y   ; Get character at current position.
+  INY                      ; Increment the index (i.e. move right). 
+  STA (screenRamLoPtr),Y   ; Store the character at position to right.
+  DEY                      ; Decrement the index again back to cur pos.
+  LDA (colorRamLoPtr),Y    ; Get the color value at the current position.
+  INY                      ; Increment the index.
+  STA (colorRamLoPtr),Y    ; Store the color at position to the right.
+  DEY                      ; Decrement the index to the next position in..
+  DEY                      ; ..the row by decrementing it twice.
+  CPY boundaryPosition     ; Have we reached the boundary position yet?
+  BCS ShiftRowRight        ; If not, keep looping.
+
+  ; The rest of this section deals with the internal bookkeeping required
+  ; to move our pointers for the screen RAM and the color RAM to the 
+  ; next line on the screen.
+  ; First, let's move to the next line in screen RAM.
+  CLC                      ; Clear carry before moving to next line.
+  LDA screenRamLoPtr       ; Store our pointer to current position in A.
+  ADC #40                  ; Add 40 to it.
+  STA screenRamLoPtr       ; Store our updated position.
+  BCC SkipUpdatingHiPtr    ; If adding doesn't set the carry, skip..
+  INC screenRamHiPtr       ; .. otherwise, increment the Hi Ptr.
+SkipUpdatingHiPtr
+  ; Now let's move to the next line in color RAM.
+  CLC                      ; Clear carry before moving to next line.   
+  LDA colorRamLoPtr        ; Store our pointer to color RAM in A. 
+  ADC #40                  ; Add 40 to it.
+  STA colorRamLoPtr        ; Store our updated color RAM position.
+  BCC SkipUpdatingColorPtr ; If adding doesnt'set the carry, skip..
+  INC colorRamHiPtr        ;..otherwise, increment the Hi Ptr.
+
+SkipUpdatingColorPtr
+  DEC boundaryPosition     ; For diagonal effect, decrement the boundary.
+  LDA boundaryPosition     ; Load it to the accumulator.
+  CMP #$09                 ; Have we reached 9 yet, i.e. end of diagonal?
+  BCS ShiftSectionRight    ; If not, do the next row.
+  RTS
+\end{lstlisting}
+\clearpage
+
+inflates what would be an otherwise very compact pair of routines into something quite \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_10_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+cumbersome. When unpicking assembly code you often find this to be the case, the \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_11_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+main concern of the routine is clouded by the accounting detail necessary to keep \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_11_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+things working smoothly. These distractions can often prevent you from realizing in \linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_12_0.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
+time that the void of space has opened up beneath you, taking the stars with it.\linebreak
+\vspace{-0.5cm}
+\begin{figure}[H]
+    \centering
+    \begin{adjustbox}{width=13.3cm,left}
+      \includegraphics[width=13.3cm]{src/screen_split/screen_split_strip_diagram_12_1.png}%
+    \end{adjustbox}
+\end{figure}
+\vspace{-0.5cm}
