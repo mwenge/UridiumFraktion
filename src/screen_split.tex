@@ -283,13 +283,17 @@ this fact that it has to do the same for both the screen RAM and the color RAM a
 \clearpage
 \begin{lstlisting}
 PartScreenToRight
-  ; The boundary position for the dissolve starts at 30, and is 
-  ; decremented for each row until it reaches 9.
+  ; We shift right starting at column 29 so that we can consume the black
+  ; tile written by PartScreenToLeft. This avoids the need for the routine
+  ; to write a black tile of its own.
   LDA #29                  ; Load 29 to the accumulator.
   STA boundaryPosition     ; And set it as the initial boundary position.
 
+  ; Loop to shift the right hand section of the screen one tile to the right.
 ShiftSectionRight
   LDY #38                  ; Start at the last character in the row.
+
+  ; Shift a row one tile to the right.
 ShiftRowRight                                                              
   LDA (screenRamLoPtr),Y   ; Get character at current position.
   INY                      ; Increment the index (i.e. move right). 
@@ -327,7 +331,7 @@ SkipUpdatingColorPtr
   LDA boundaryPosition     ; Load it to the accumulator.
   CMP #$09                 ; Have we reached 9 yet, i.e. end of diagonal?
   BCS ShiftSectionRight    ; If not, do the next row.
-  RTS
+  RTS                      ; We're done, return from the routine.
 \end{lstlisting}
 \clearpage
 
