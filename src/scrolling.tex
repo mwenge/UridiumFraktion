@@ -44,7 +44,7 @@ since each character is 8 pixels wide (as illustrated by the inset in the bottom
 
 So in order to keep track of our pixel position within the current
 segment, we will need a second counter, one that will always tell us which exact pixel in the segment
-we have scrolled and which alway be a value which will always be between \icode{0} and \icode{256}.
+we have scrolled and which will always be a value between \icode{0} and \icode{256}.
 
 With two counters to keep track of our position on the playfield, one for telling us which scroll segment
 we're in (which we'll call \fcode{segment}) and the other for telling us which pixel in the segment (which

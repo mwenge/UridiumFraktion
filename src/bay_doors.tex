@@ -16,7 +16,7 @@ At first there is just a peek:
     \end{adjustbox}
 \end{figure}
 But then the teeth of the doors become visible as well and the landing deck underneath
-starts to becom clear:
+starts to become clear:
 \begin{figure}[H]
     \centering
     \begin{adjustbox}{center}
@@ -146,9 +146,9 @@ all the way up to the door when fully open (\fcode{DROPSHIP\_11}):
 \hspace{0.1cm}
 \raisebox{-0.2\totalheight}{\includegraphics[height=1.5cm]{src/baydoor_sprites/baydoor_animation_11.png}}
 
-Once the bay doors have opened. The Manta can emerge. To achieve this we replace the sprite used for the bay door
+Once the bay doors have opened, the Manta can emerge. To achieve this we replace the sprite used for the bay door
 (defined in \fcode{bayDoorSection}) with a new definition we call \fcode{mantaTakingOff}. Notice that the 'index'
-of \icode{'06'} is the same in this definition but we change sprite we're referencing with the Manta's sprite, as well as enabling
+of \icode{'06'} is the same in this definition but we change the sprite we're referencing with the Manta's sprite, as well as enabling
 multi-color mode to ensure we draw the Manta correctly. 'Replacing' the bay door in this way ensure that it occurs
 in the same position as the doors in relation to the other objects, i.e. above the landing deck but below the rest of the 
 craft. This is essential to achieve the 'emerging' effect:
@@ -169,7 +169,7 @@ mantaTakingOff
 \end{lstlisting}
 
 To swap out \fcode{bayDoorSection} with \fcode{mantaTakingOff} we must load \fcode{mantaTakingOff} into memory. The fact that
-it has the same index of \icode{'06'} ensures that we replace \fcode{bayDoorSection}:
+it has the same index of \icode{'06'} ensures that we replace \fcode{bayDoorSection} with the manta emerging from the baydoors:
 \begin{lstlisting}
   ; Replace the bay door sprite with the manta sprite.
   JSR CheckInputAndWait
