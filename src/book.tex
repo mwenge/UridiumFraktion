@@ -30,7 +30,11 @@ pdfkeywords={Uridium assembly 6502 Braybrook C64}}
 
 \usepackage{tocloft}
 
+\ifx\forprint\undefined
 \usepackage[margin=1in]{geometry}                                       
+\else
+\usepackage[inner=1.2in,outer=1.0in]{geometry}                                       
+\fi
 \setlength\paperwidth{7.5in}                                            
   \setlength\paperheight{9.25in}                                        
  \setlength\textwidth{5.2in}                                            
